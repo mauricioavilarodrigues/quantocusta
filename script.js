@@ -3,7 +3,7 @@
 // ===============================
 
 // AUTH (módulo: arquivo JS com import/export)
-import { getUser, logout } from "./auth.js";
+import { getUser, logout, supabase } from "./auth.js";
 
 const API_ROOT = "https://backend-wg1b.onrender.com";
 const API_BASE = `${API_ROOT}/api`;
