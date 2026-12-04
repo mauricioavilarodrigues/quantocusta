@@ -435,6 +435,7 @@ const lojaHtml = lojaRaw
         </span>
         <div style="margin-top:8px;display:flex;gap:10px;align-items:center;">
           <button onclick="confirmarPreco(${index})">Confirmar</button>
+<button onclick="abrirContestacao(${index})">Contestar preço</button>
           <span id="confere-${index}" style="font-weight:700;"></span>
           <span id="feedback-${index}" style="opacity:.8;"></span>
         </div>
@@ -558,7 +559,117 @@ async function confirmarPreco(index) {
     fb.innerText = "Falha ao confirmar (servidor).";
   }
 }
+// ===============================
+// ABRIR CONTESTAÇÃO DE PREÇO
+// ===============================
+let produtoContestacaoAtual = null;
 
+function abrirContestacao(index) {
+  const produto = ultimosItens[index];
+
+  if (!produto) {
+    alert("Não foi possível identificar o produto.");
+    return;
+  }
+
+  produtoContestacaoAtual = produto;
+
+  const nome = produto.nome || "Produto";
+  const loja = produto.loja || "Estabelecimento não informado";
+  const preco = Number(produto.preco);
+
+  const precoTexto = Number.isFinite(preco)
+    ? `R$ ${preco.toFixed(2).replace(".", ",")}`
+    : "Preço não informado";
+
+  document.getElementById("contestacaoProduto").textContent =
+    `${nome} — ${loja} — ${precoTexto}`;
+
+  document.getElementById("motivoContestacao").value = "";
+  document.getElementById("comentarioContestacao").value = "";
+  document.getElementById("feedbackContestacao").textContent = "";
+
+  document.getElementById("modalContestacao").style.display = "flex";
+}
+// ===============================
+// FECHAR CONTESTAÇÃO
+// ===============================
+function fecharContestacao() {
+  document.getElementById("modalContestacao").style.display = "none";
+  produtoContestacaoAtual = null;
+}
+// ===============================
+// ENVIAR CONTESTAÇÃO
+// ===============================
+async function enviarContestacao() {
+  const feedback = document.getElementById("feedbackContestacao");
+  const botao = document.querySelector(
+    '#modalContestacao button[onclick="enviarContestacao()"]'
+  );
+
+  const motivo = document.getElementById("motivoContestacao").value;
+  const comentario = document.getElementById("comentarioContestacao").value.trim();
+
+  if (!produtoContestacaoAtual?.id) {
+    feedback.textContent = "Não foi possível identificar o produto.";
+    return;
+  }
+
+  if (!motivo) {
+    feedback.textContent = "Selecione um motivo para a contestação.";
+    return;
+  }
+
+  if (botao?.disabled) return;
+
+  if (botao) {
+    botao.disabled = true;
+    botao.textContent = "Enviando...";
+  }
+
+  feedback.textContent = "Enviando...";
+
+  try {
+    const { data: { session } } = await supabase.auth.getSession();
+
+    if (!session?.access_token) {
+      feedback.textContent = "Você precisa estar logado para contestar.";
+      return;
+    }
+
+    const resposta = await fetch(`${API_BASE}/contestacao`, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        "Authorization": `Bearer ${session.access_token}`
+      },
+      body: JSON.stringify({
+        item_id: String(produtoContestacaoAtual.id),
+        motivo,
+        comentario
+      })
+    });
+
+    const resultado = await resposta.json();
+
+    if (!resposta.ok) {
+      throw new Error(resultado.erro || "Falha ao enviar contestação.");
+    }
+
+    feedback.textContent = "Contestação enviada com sucesso. Obrigado!";
+    produtoContestacaoAtual = null;
+
+  } catch (erro) {
+    console.error("Erro ao enviar contestação:", erro);
+    feedback.textContent = erro.message || "Não foi possível enviar. Tente novamente.";
+
+  } finally {
+    if (botao) {
+      botao.disabled = false;
+      botao.textContent = "Enviar contestação";
+    }
+  }
+}
 // ===============================
 // NFC-e: leitura / importação (mantida)
 // ===============================
@@ -1212,6 +1323,9 @@ window.setNicho = setNicho;
 window.buscar = buscar;
 window.compararCesta = compararCesta;
 window.confirmarPreco = confirmarPreco;
+window.abrirContestacao = abrirContestacao;
+window.fecharContestacao = fecharContestacao;
+window.enviarContestacao = enviarContestacao;
 window.indicarNoMapaPorNomeLoja = indicarNoMapaPorNomeLoja;
 window.acharMelhorOpcao = acharMelhorOpcao;
 window.setCategoria = setCategoria;
