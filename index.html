@@ -174,5 +174,37 @@
 
   <!-- Header (se você realmente usa esse arquivo para algo visual/menus) -->
   <script type="module" src="header.js"></script>
+<!-- MODAL DE CONTESTAÇÃO DE PREÇO -->
+<div id="modalContestacao" style="display:none; position:fixed; inset:0; background:rgba(0,0,0,0.6); z-index:9999; justify-content:center; align-items:center; padding:20px;">
+
+  <div style="background:white; color:#222; padding:22px; border-radius:12px; width:100%; max-width:420px;">
+
+    <h3>Contestar preço</h3>
+
+    <p id="contestacaoProduto"></p>
+
+    <label for="motivoContestacao">Qual é o problema?</label>
+
+    <select id="motivoContestacao" required style="width:100%; padding:10px; margin:8px 0 14px;">
+      <option value="">Selecione um motivo</option>
+      <option value="preco_diferente">Preço diferente do informado na loja</option>
+      <option value="oferta_encerrada">Oferta encerrada ou preço promocional expirado</option>
+      <option value="produto_diferente">Produto diferente do anunciado</option>
+      <option value="outro">Outro problema</option>
+    </select>
+
+    <label for="comentarioContestacao">Comentário (opcional)</label>
+
+    <textarea id="comentarioContestacao" maxlength="1000" placeholder="Conte mais detalhes, se desejar..." style="width:100%; min-height:80px; padding:10px; margin:8px 0 14px; box-sizing:border-box;"></textarea>
+
+    <div style="display:flex; gap:10px; justify-content:flex-end;">
+      <button type="button" onclick="fecharContestacao()">Cancelar</button>
+      <button type="button" onclick="enviarContestacao()">Enviar contestação</button>
+    </div>
+
+    <p id="feedbackContestacao" aria-live="polite"></p>
+
+  </div>
+</div>
 </body>
 </html>
